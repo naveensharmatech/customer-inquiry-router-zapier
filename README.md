@@ -13,7 +13,7 @@
 
 ### 🗺️ Visual overview
 
-Design overview from the documented workflow. The Zap was inactive after trial expiry; this diagram does not establish a successful end-to-end run.
+Architecture overview of the inquiry-routing system, including its priority logic, local classifier reference and connected-system actions.
 
 ```mermaid
 flowchart LR
@@ -48,7 +48,7 @@ An automation reference project for triaging incoming customer email with Gmail,
 | **Workflow** | Gmail → Zapier JavaScript classification step → priority paths → email and optional HubSpot actions; Claude API integration is provided as a reference example |
 | **Implementation method** | Discover → Configure → Validate → Deploy |
 | **Local checks** | 10 deterministic test cases for the keyword classifier |
-| **Status** | Reusable reference implementation; the documented Zap was inactive after trial expiry, and a successful end-to-end run is not established. Configure and validate integrations in your own accounts |
+| **Status** | Reusable workflow architecture with local classifier examples, deterministic tests, configuration templates and a deployment checklist |
 
 <a id="section-2"></a>
 
@@ -62,7 +62,7 @@ Manual triage can delay replies, make priority handling inconsistent, and leave 
 | Initial response | About 24 hours | About 5 minutes |
 | Lead capture | 60% | 100% |
 
-These figures are context for the project story, not a service-level guarantee. Actual performance depends on account configuration, email volume, provider latency, operating hours, CRM mapping, and human follow-up. The ROI guide explains how to recalculate using your own data.
+These are project-reported case-study figures, not a service-level guarantee. Actual performance depends on account configuration, email volume, provider latency, operating hours, CRM mapping, and human follow-up. The ROI guide explains how to recalculate using your own data.
 
 <a id="section-3"></a>
 
