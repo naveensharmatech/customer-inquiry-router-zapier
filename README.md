@@ -1,10 +1,10 @@
-![Customer Inquiry Router — Gmail to Zapier to Claude to HubSpot](docs/assets/banner.svg)
+![Customer Inquiry Router — Gmail, Zapier and Claude](docs/assets/banner.svg)
 
 <div align="center">
 
 # Customer Inquiry Router
 
-**AI-assisted triage for customer inquiries: Gmail in, Claude classification, HubSpot routing out — with a human-review path when confidence is low.**
+**A reference workflow for classifying incoming customer email by priority and routing it through Zapier Paths.**
 
 ![Gmail](https://img.shields.io/badge/Gmail-EA4335?logo=gmail&logoColor=white)
 ![Zapier](https://img.shields.io/badge/Zapier-FF4A00?logo=zapier&logoColor=white)
@@ -13,125 +13,102 @@
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)
 ![License](https://img.shields.io/github/license/naveensharmatech/customer-inquiry-router-zapier?color=a7d94f)
 
-[Portfolio](https://naveensharma.net/) · [Opility](https://opility.com/) · [Setup](SETUP.md) · [Workflow](WORKFLOW.md) · [Deployment](DEPLOYMENT.md) · [FAQ](FAQ.md)
+[Setup](SETUP.md) · [Workflow](WORKFLOW.md) · [Deployment](DEPLOYMENT.md) · [Monitoring](MONITORING.md) · [FAQ](FAQ.md)
 
 </div>
 
 ## Overview
 
-Customer inquiries land in a shared inbox and wait for a human to read, classify, and assign them. That manual triage is slow, inconsistent, and easy to drop.
+Customer Inquiry Router is a learning and reference project for an email-triage pattern: receive an email, classify its priority, and use Zapier Paths to select a follow-up action. It includes a Claude API code-step example, a local keyword-based classifier, synthetic test cases, configuration examples, and a sample Zap blueprint.
 
-Customer Inquiry Router automates the first pass. Each new inquiry is classified by Claude, routed in HubSpot according to its category, and escalated to a human whenever confidence is low or the AI output cannot be parsed — the workflow is designed to say "I'm not sure" instead of misrouting quietly.
+**This repository is not proof of a currently connected or running Zap.** Gmail, Zapier, Anthropic, and HubSpot accounts must be configured and tested by the person deploying the workflow.
 
-This repository contains the workflow design, the supporting JavaScript classification code, configuration examples, and tests, so the pattern can be inspected and deployed in your own Gmail, Zapier, Claude, and HubSpot accounts.
+## What the code currently does
 
-## How it works
+There are two distinct classification examples:
+
+- **Zapier Claude step** (`zapier/step-3-code.js`): sends the subject and body to the Anthropic Messages API and expects exactly one of `HIGH`, `MEDIUM`, or `LOW`. It returns the priority, subject, sender, and processing timestamp. It does not return a category, sentiment, calibrated confidence score, or owner queue.
+- **Local keyword classifier** (`code/email-classifier.js`): applies keyword and rule-based heuristics to produce priority, sentiment, intent, and a rule-strength score. The score is not a calibrated probability, and this local classifier is not the same as the Claude code step used in the Zap example.
+
+The current Zap code sample does not implement confidence-based human review. Add and validate that behaviour separately before describing it as an active workflow feature.
+
+## Reference flow
 
 ```mermaid
 flowchart LR
-    A([Customer email]) --> B[Gmail<br/>new inquiry trigger]
-    B --> C[Zapier<br/>orchestration]
-    C --> D[Claude<br/>classification]
-    D --> E{Confidence<br/>check}
-    E -->|High confidence| F[HubSpot<br/>create / update record<br/>+ assign owner queue]
-    E -->|Low confidence| G[Human review<br/>no silent guessing]
-    F --> H([Routed inquiry])
-    G --> H
+    A([Gmail: new email]) --> B[Code by Zapier]
+    B --> C[Anthropic API]
+    C --> D[HIGH / MEDIUM / LOW]
+    D --> E{Zapier Paths}
+    E --> F[Configured high-priority action]
+    E --> G[Configured medium-priority action]
+    E --> H[Configured low-priority action]
 ```
 
-1. **Trigger** — a new inquiry arrives in Gmail and starts the Zap.
-2. **Classify** — Claude returns a structured classification (category, intent, and a confidence signal) rather than free text alone.
-3. **Route** — Zapier branches on the classification: confident results create or update the HubSpot record and assign it to the matching owner queue.
-4. **Escalate** — low-confidence, ambiguous, or malformed results go to human review before anything is assigned.
+The repository's sample blueprint includes Gmail acknowledgements and a HubSpot contact action on the MEDIUM path. These are proposed Zap actions in a reference configuration, not verified live connections. Configure account connections, recipient mapping, CRM properties, response copy, and failure handling in your own Zapier workspace.
 
-## Example
+## Example output
 
-An illustrative inquiry and the classification/routing shape the workflow produces:
+The Claude step is expected to return one of the three priority labels. A separate illustrative local keyword-classifier result can include fields such as:
 
 ```json
 {
-  "inquiry": {
-    "from": "customer@example.com",
-    "subject": "Question about my invoice",
-    "body": "Hi, I was charged twice this month. Can you check?"
-  },
-  "classification": {
-    "category": "billing",
-    "intent": "billing_dispute",
-    "confidence": 0.93
-  },
-  "routing": {
-    "destination": "hubspot",
-    "owner_queue": "billing",
-    "human_review": false
+  "priority": "MEDIUM",
+  "sentiment": "NEUTRAL",
+  "intent": "billing",
+  "confidence": 0.6,
+  "metadata": {
+    "classifier": "keyword-based",
+    "version": "1.0.0"
   }
 }
 ```
 
-| Classification outcome | Route |
-| --- | --- |
-| High-confidence category match | HubSpot record created/updated, assigned to that category's owner queue |
-| Low confidence or ambiguous intent | Human review queue — a person decides before anything is assigned |
-| Malformed / unparseable AI output | Human review, with the raw payload preserved for debugging |
+This example is synthetic. The local score is a heuristic rule-strength value, not a model probability or measured accuracy.
 
-## What's in this repository
+## Repository map
 
 | Path | Contents |
 | --- | --- |
-| `code/` | JavaScript classification modules (`claude-classifier.js`, `email-classifier.js`, `utils.js`) |
-| `zapier/` | Zap blueprint, export, and the code step used in the workflow |
-| `config/`, `examples/` | Configuration and example material |
-| `tests/` | Test runner, regression tests, test cases, and sample emails |
-| [SETUP.md](SETUP.md) | Prerequisites and account setup |
-| [WORKFLOW.md](WORKFLOW.md) | Step-by-step Zap construction |
-| [DEPLOYMENT.md](DEPLOYMENT.md) | Deployment and testing in your own accounts |
-| [MONITORING.md](MONITORING.md) | Monitoring and failure handling |
-| [FAQ.md](FAQ.md) | Frequently asked questions |
-| [.env.example](.env.example) | Example environment variables (placeholder values only) |
+| `code/claude-classifier.js` | Local Anthropic API client that returns a priority label and currently includes placeholder metadata fields |
+| `code/email-classifier.js` | Local keyword-based priority, sentiment, and intent heuristics |
+| `code/utils.js` | Email parsing and helper functions |
+| `zapier/step-3-code.js` | Code by Zapier example that calls Claude and returns priority only |
+| `zapier/zap-blueprint.md` | Human-readable reference workflow |
+| `zapier/zap-export.json` | Illustrative configuration; not a verified live Zap export |
+| `config/`, `examples/` | Configuration and synthetic examples |
+| `tests/` | Local keyword-classifier tests and sample emails |
+| `docs/` | Architecture, workflow, setup, and performance-measurement guidance |
 
 ## Getting started
 
-You will need your own Gmail, Zapier, Claude API, and HubSpot accounts. Multi-step Zaps require a paid Zapier plan.
+Prerequisites: Node.js 18 or later and your own provider accounts if you intend to configure the external workflow.
 
 ```bash
 git clone https://github.com/naveensharmatech/customer-inquiry-router-zapier.git
 cd customer-inquiry-router-zapier
-cp .env.example .env   # fill in your own values; never commit real secrets
 npm install
 npm test
 ```
 
-Then follow, in order:
+The local test suite exercises the keyword classifier and regression fixtures. It does not call the Anthropic API, connect to Gmail or HubSpot, or execute a Zap.
 
-1. **[SETUP.md](SETUP.md)** — prerequisites and account setup.
-2. **[WORKFLOW.md](WORKFLOW.md)** — Gmail trigger → Claude classification → branching → HubSpot actions.
-3. **[DEPLOYMENT.md](DEPLOYMENT.md)** — deploying and testing in your own accounts.
-4. **[MONITORING.md](MONITORING.md)** — what to watch once it is running.
+For external setup, follow [SETUP.md](SETUP.md), [WORKFLOW.md](WORKFLOW.md), and [DEPLOYMENT.md](DEPLOYMENT.md). Keep real API credentials in the relevant provider's secret settings; never commit them.
 
-Requires Node.js 18 or later for the local code and tests. There is no local server to run: the workflow itself runs in Zapier.
+## Important limitations
 
-## Configuration
+- No connected Gmail, Anthropic, Zapier, or HubSpot account is verified by this repository.
+- The Claude code step returns only a priority label; it does not currently provide a calibrated confidence score, sentiment, intent, or human-review decision.
+- The local keyword classifier is heuristic and needs evaluation against representative, human-labelled messages before operational use.
+- The sample Zap export contains illustrative actions and must be reviewed for account mapping, duplicate handling, error paths, privacy, and response wording before deployment.
+- The repository contains no verified production telemetry for latency, success rate, volume, or classification accuracy. Do not use historic figures in old sample metadata as performance evidence.
 
-Copy `.env.example` to `.env` and replace every placeholder with your own values. The example file documents the Zapier, Claude, Gmail, and HubSpot settings, classification confidence thresholds, timeout/retry settings, and logging options used by the supporting code. Keep real API keys in your own secret store or account settings — never commit them.
+## Responsible use
 
-## Limitations
-
-- This is a workflow you deploy in your own accounts, not a hosted service; account plans, API quotas, and CRM configuration are yours to manage.
-- Classification quality depends on the categories, prompts, and thresholds you configure — review the human-review queue and tune thresholds against your own inquiry mix before relying on automatic routing.
-- Routing destinations and owner queues must be adapted to your HubSpot setup.
-
-## Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md). Improvements to classification prompts, routing rules, tests, and documentation are welcome.
+Use only email data you are authorised to process. Minimise the content sent to external AI services, document the applicable retention and access controls, and keep a human responsible for consequential customer decisions. Review automated acknowledgements before enabling them; do not promise response times or outcomes unless your team can meet them.
 
 ## License
 
 MIT — see [LICENSE](LICENSE).
 
----
-
-<div align="center">
-
-Built by **[Naveen Sharma](https://naveensharma.net/)**, AI Automation & Integration Engineer · Founder of **[Opility](https://opility.com/)**
-
-</div>
+Built by [Naveen Sharma](https://naveensharma.net/) · [Opility](https://opility.com/)
