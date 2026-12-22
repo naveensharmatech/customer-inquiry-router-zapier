@@ -3,8 +3,8 @@
   "zapName": "AI Customer Inquiry Router",
   "zapId": 377871067,
   "created": "2024-08-29",
-  "status": "active",
-  "description": "Automated customer email classification and routing using Claude API with HubSpot integration",
+  "status": "reference_only",
+  "description": "Illustrative Zap configuration for priority-based email triage; not a verified live Zap or connected account export.",
   "trigger": {
     "stepNumber": 1,
     "appName": "Gmail",
@@ -64,7 +64,7 @@
               "configuration": {
                 "to": "from",
                 "subject": "Urgent: Your inquiry - Immediate support",
-                "body": "Hi [Customer Name],\n\nThank you for reaching out! We've marked your inquiry as HIGH PRIORITY.\n\nOur team will respond within 30 minutes.\n\nBest regards,\nSupport Team"
+                "body": "Hi [Customer Name],\n\nThank you for reaching out! We've marked your inquiry as HIGH PRIORITY.\n\nOur team will review your inquiry and follow up through the configured support process.\n\nBest regards,\nSupport Team"
               }
             }
           ]
@@ -88,7 +88,7 @@
               "configuration": {
                 "to": "from",
                 "subject": "Re: Your inquiry",
-                "body": "Hi [Customer Name],\n\nThank you for contacting us. Your inquiry has been received and assigned to our support team.\n\nWe'll respond within 2 hours.\n\nBest regards,\nSupport Team"
+                "body": "Hi [Customer Name],\n\nThank you for contacting us. Your inquiry has been received and assigned to our support team.\n\nOur team will follow up through the configured support process.\n\nBest regards,\nSupport Team"
               }
             }
           ]
@@ -115,20 +115,21 @@
     {
       "name": "Gmail",
       "type": "email",
-      "connected": true,
-      "account": "Your Gmail Account"
+      "connected": false,
+      "account": "Configure and verify in your own account"
     },
     {
       "name": "Claude API",
       "type": "external_api",
-      "connected": true,
-      "endpoint": "https://api.anthropic.com/v1/messages"
+      "connected": false,
+      "endpoint": "https://api.anthropic.com/v1/messages",
+      "account": "Configure and verify in your own account"
     },
     {
       "name": "HubSpot",
       "type": "crm",
-      "connected": true,
-      "account": "Your HubSpot Account"
+      "connected": false,
+      "account": "Configure and verify in your own account"
     }
   ],
   "filters": {
@@ -139,10 +140,5 @@
       "zapiermail.com"
     ]
   },
-  "performanceMetrics": {
-    "averageExecutionTime": "3.2 seconds",
-    "successRate": "99.8%",
-    "monthlyEmails": "~5000",
-    "classificationAccuracy": "94%"
-  }
+  "notes": "Reference-only sample. Account connections, credentials, response commitments, CRM mappings, error handling, and duplicate behaviour must be configured and tested in the target Zapier account."
 }
