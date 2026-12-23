@@ -270,6 +270,10 @@ This repository does not include verified production telemetry for latency, accu
 
 ---
 
+## Implementation boundary
+
+The diagram and branch descriptions above are a reference design, not proof of a currently deployed Zap. The checked-in Code by Zapier sample returns only a priority label; it does not return calibrated confidence, implement a human-review path, or provide the retry/backoff and fallback branches described below. The local test suite exercises the keyword classifier, not the live Claude API or an external Zap. Treat the safeguards below as design recommendations until they are configured and tested in a Zapier account.
+
 ## Error Handling & Fallbacks
 
 ```
