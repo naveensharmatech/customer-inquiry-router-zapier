@@ -21,9 +21,9 @@
 
 Customer inquiries land in a shared inbox and wait for a human to read, classify, and assign them. That manual triage is slow, inconsistent, and easy to drop.
 
-Customer Inquiry Router automates the first pass. Each new inquiry is classified by Claude, routed in HubSpot according to its category, and escalated to a human whenever confidence is low or the AI output cannot be parsed — the workflow is designed to say "I'm not sure" instead of misrouting quietly.
+Customer Inquiry Router is a reference project for email-priority triage. The current Zapier code sample asks Claude for one of three labels — HIGH, MEDIUM, or LOW — and the sample paths send different Gmail responses; the MEDIUM path also creates a HubSpot contact. The current Zapier code does not return a calibrated confidence score or implement a human-review branch. The local keyword classifier has separate rule-based confidence values, but those are not used by the Claude Zapier step.
 
-This repository contains the workflow design, the supporting JavaScript classification code, configuration examples, and tests, so the pattern can be inspected and deployed in your own Gmail, Zapier, Claude, and HubSpot accounts.
+This repository contains workflow documentation, JavaScript classifier examples, a reference configuration, and local tests. It is not evidence that a live Zap is currently connected or deployed. Configure and verify each integration in your own accounts before use.
 
 ## How it works
 
@@ -40,9 +40,9 @@ flowchart LR
 ```
 
 1. **Trigger** — a new inquiry arrives in Gmail and starts the Zap.
-2. **Classify** — Claude returns a structured classification (category, intent, and a confidence signal) rather than free text alone.
-3. **Route** — Zapier branches on the classification: confident results create or update the HubSpot record and assign it to the matching owner queue.
-4. **Escalate** — low-confidence, ambiguous, or malformed results go to human review before anything is assigned.
+2. **Classify** — the current Zapier code sample asks Claude for a priority label only: HIGH, MEDIUM, or LOW.
+3. **Route** — the reference paths send Gmail responses for all three labels; the MEDIUM path also creates a HubSpot contact. The sample does not implement category-to-owner assignment or a general HubSpot route for every priority.
+4. **Review** — human review is a recommended safeguard for ambiguous or malformed results, but it is not implemented in the current Zapier code sample.
 
 ## Example
 
@@ -79,7 +79,7 @@ An illustrative inquiry and the classification/routing shape the workflow produc
 | Path | Contents |
 | --- | --- |
 | `code/` | JavaScript classification modules (`claude-classifier.js`, `email-classifier.js`, `utils.js`) |
-| `zapier/` | Zap blueprint, export, and the code step used in the workflow |
+| `zapier/` | Workflow blueprint, illustrative JSON configuration, and the Code by Zapier step example |
 | `config/`, `examples/` | Configuration and example material |
 | `tests/` | Test runner, regression tests, test cases, and sample emails |
 | [SETUP.md](SETUP.md) | Prerequisites and account setup |
@@ -112,7 +112,7 @@ Requires Node.js 18 or later for the local code and tests. There is no local ser
 
 ## Configuration
 
-Copy `.env.example` to `.env` and replace every placeholder with your own values. The example file documents the Zapier, Claude, Gmail, and HubSpot settings, classification confidence thresholds, timeout/retry settings, and logging options used by the supporting code. Keep real API keys in your own secret store or account settings — never commit them.
+Copy `.env.example` to `.env` and replace every placeholder with your own values. The example file documents placeholder settings for the sample integration. Do not assume that every setting is consumed by the current Zapier code step. Keep real API keys in your own secret store or account settings — never commit them.
 
 ## Limitations
 
